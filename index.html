@@ -1,0 +1,145 @@
+تطبيق تعلم البرمجة بلغة بايثون
+هذا ملف واحد اسمه index.html. انسخه كله، احفظه، وافتحه في المتصفح.
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعلم البرمجة بلغة بايثون</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #e2e8f0; }
+  header { background: linear-gradient(135deg, #2563eb, #7c3aed); padding: 24px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 26px; }
+  .layout { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; max-width: 1100px; margin: auto; }
+  nav { flex: 1 1 220px; background: #1e293b; border-radius: 12px; padding: 12px; }
+  nav button { display: block; width: 100%; margin: 6px 0; padding: 10px; border: 0; border-radius: 8px; background: #334155; color: #fff; font-size: 15px; cursor: pointer; text-align: right; }
+  nav button.active { background: #2563eb; }
+  main { flex: 3 1 480px; background: #1e293b; border-radius: 12px; padding: 18px; }
+  pre, textarea { direction: ltr; text-align: left; background: #0b1220; color: #a5f3fc; border-radius: 8px; padding: 12px; width: 100%; font-family: Consolas, monospace; font-size: 15px; border: 1px solid #334155; }
+  textarea { min-height: 150px; }
+  .run { margin-top: 8px; padding: 10px 18px; border: 0; border-radius: 8px; background: #16a34a; color: #fff; font-size: 15px; cursor: pointer; }
+  #output { direction: ltr; text-align: left; white-space: pre-wrap; min-height: 50px; margin-top: 10px; background: #020617; padding: 10px; border-radius: 8px; color: #86efac; }
+  .quiz button { margin: 4px; padding: 8px 14px; border: 0; border-radius: 8px; background: #475569; color: #fff; cursor: pointer; }
+  .share { padding: 16px; text-align: center; }
+  .share h3 { margin-top: 0; }
+  .share a, .share button { display: inline-block; margin: 5px; padding: 10px 16px; border-radius: 8px; border: 0; color: #fff; text-decoration: none; cursor: pointer; font-size: 15px; }
+  .fb { background: #1877f2; } .ig { background: #c13584; } .yt { background: #ff0000; } .tt { background: #111; border: 1px solid #555 !important; } .cp { background: #64748b; }
+  #msg { height: 20px; color: #fbbf24; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐍 تعلم البرمجة بلغة بايثون</h1>
+  <div>دروس بسيطة، وتمارين، وتجربة الكود مباشرة</div>
+</header>
+
+<div class="layout">
+  <nav id="menu"></nav>
+  <main>
+    <h2 id="title"></h2>
+    <p id="explain"></p>
+    <pre id="example"></pre>
+    <h3>جرب بنفسك:</h3>
+    <textarea id="code" spellcheck="false"></textarea>
+    <button class="run" onclick="runCode()">▶ تشغيل الكود</button>
+    <div id="output"></div>
+    <h3>سؤال سريع:</h3>
+    <div class="quiz" id="quiz"></div>
+    <div id="msg"></div>
+  </main>
+</div>
+
+<section class="share">
+  <h3>شارك التطبيق مع أصدقائك</h3>
+  <a class="fb" id="sFb" target="_blank" rel="noopener">فيسبوك</a>
+  <button class="ig" onclick="copyShare('انستغرام')">انستغرام</button>
+  <button class="yt" onclick="copyShare('يوتيوب')">يوتيوب</button>
+  <button class="tt" onclick="copyShare('تيك توك')">تيك توك</button>
+  <button class="cp" onclick="copyShare('الرابط')">نسخ الرابط</button>
+  <button class="cp" onclick="nativeShare()">مشاركة من الهاتف</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js"></script>
+<script>
+const lessons = [
+  { t: 'الدرس 1: طباعة نص', e: 'الدالة print تكتب شيئا على الشاشة.', ex: 'print("مرحبا بايثون")', q: 'ما الدالة التي تكتب على الشاشة؟', o: ['print', 'write', 'show'], a: 0 },
+  { t: 'الدرس 2: المتغيرات', e: 'المتغير صندوق نخزن فيه قيمة، مثل اسم أو رقم.', ex: 'name = "سعيد"\nage = 25\nprint(name, age)', q: 'أي سطر ينشئ متغيرا؟', o: ['x = 5', 'print(5)', 'if 5'], a: 0 },
+  { t: 'الدرس 3: العمليات الحسابية', e: 'نستعمل + و - و * و / لإجراء الحساب.', ex: 'print(2 + 3 * 4)\nprint(10 / 4)', q: 'كم ناتج 2 + 3 * 4؟', o: ['20', '14', '24'], a: 1 },
+  { t: 'الدرس 4: الشروط if', e: 'نستعمل if لاتخاذ قرار حسب شرط معين.', ex: 'age = 18\nif age >= 18:\n    print("راشد")\nelse:\n    print("قاصر")', q: 'ماذا نستعمل لاتخاذ قرار؟', o: ['for', 'if', 'def'], a: 1 },
+  { t: 'الدرس 5: الحلقات for', e: 'الحلقة for تكرر الكود عدة مرات.', ex: 'for i in range(5):\n    print(i)', q: 'كم مرة تتكرر range(5)؟', o: ['4', '5', '6'], a: 1 },
+  { t: 'الدرس 6: القوائم', e: 'القائمة تحمل عدة قيم في متغير واحد.', ex: 'fruits = ["تفاح", "موز"]\nfruits.append("برتقال")\nprint(fruits)', q: 'أي دالة تضيف عنصرا للقائمة؟', o: ['add', 'append', 'push'], a: 1 },
+  { t: 'الدرس 7: الدوال', e: 'الدالة قطعة كود نعيد استعمالها بالاسم.', ex: 'def hello(n):\n    return "مرحبا " + n\n\nprint(hello("سعيد"))', q: 'بأي كلمة نعرف دالة؟', o: ['def', 'func', 'fn'], a: 0 }
+];
+
+let current = 0, pyodide = null;
+const $ = id => document.getElementById(id);
+
+function buildMenu() {
+  $('menu').innerHTML = '';
+  lessons.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.textContent = l.t;
+    b.className = i === current ? 'active' : '';
+    b.onclick = () => { current = i; show(); };
+    $('menu').appendChild(b);
+  });
+}
+
+function show() {
+  const l = lessons[current];
+  $('title').textContent = l.t;
+  $('explain').textContent = l.e;
+  $('example').textContent = l.ex;
+  $('code').value = l.ex;
+  $('output').textContent = '';
+  $('msg').textContent = '';
+  $('quiz').innerHTML = '<div>' + l.q + '</div>';
+  l.o.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.textContent = opt;
+    b.onclick = () => { $('msg').textContent = i === l.a ? '✅ أحسنت! جواب صحيح' : '❌ حاول مرة أخرى'; };
+    $('quiz').appendChild(b);
+  });
+  buildMenu();
+}
+
+async function runCode() {
+  $('output').textContent = 'جاري التشغيل...';
+  try {
+    if (!pyodide) pyodide = await loadPyodide();
+    pyodide.setStdout({ batched: s => { $('output').textContent += s + '\n'; } });
+    $('output').textContent = '';
+    await pyodide.runPythonAsync($('code').value);
+  } catch (err) {
+    $('output').textContent = 'خطأ: ' + err.message;
+  }
+}
+
+const pageUrl = () => location.href;
+const shareText = 'تعلم البرمجة بلغة بايثون مجانا مع هذا التطبيق';
+
+$('sFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl());
+
+function copyShare(name) {
+  const text = shareText + ' ' + pageUrl();
+  navigator.clipboard.writeText(text).then(() => {
+    alert('تم نسخ الرابط. الصقه الآن في ' + name);
+  });
+}
+
+function nativeShare() {
+  if (navigator.share) navigator.share({ title: 'تعلم بايثون', text: shareText, url: pageUrl() });
+  else copyShare('أي تطبيق');
+}
+
+show();
+</script>
+</body>
+</html>
+كيف تستعمله
+1.  انسخ الكود كله في ملف اسمه index.html.
+2.  افتحه في المتصفح، يعمل مباشرة.
+3.  لكي تعمل أزرار المشاركة بشكل جيد، ارفع الملف على موقع مثل Netlify أو GitHub Pages، ثم شارك الرابط الحقيقي.
+ملاحظة عن المشاركة
+فيسبوك يفتح نافذة مشاركة مباشرة. انستغرام ويوتيوب وتيك توك لا يسمحون بمشاركة رابط من صفحة ويب بنفس الطريقة، لذلك الزر ينسخ النص والرابط، وأنت تلصقه داخل التطبيق.
